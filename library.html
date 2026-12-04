@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Library | Elyndor Marketplace</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="store.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header">
+        <nav>
+            <a href="index.html"><img src="assets/logo.png" alt="Elyndor Interactive" class="logo-img" width="140" height="140"></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="marketplace.html">Marketplace</a></li>
+                <li><a href="games.html">Games</a></li>
+                <li><a href="apps.html">STREETPLAY</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="team.html">The Team</a></li>
+                <li><a href="careers.html">Careers</a></li>
+            </ul>
+            <div class="store-utility-bar">
+                <a href="account.html#wishlist" class="store-util-link">Wishlist <span id="store-nav-wishlist-count" class="store-count-pill">0</span></a>
+                <a href="cart.html" class="store-util-link">Cart <span id="store-nav-cart-count" class="store-count-pill">0</span></a>
+                <a href="library.html" class="store-util-link active">Library</a>
+                <a href="account.html" id="store-nav-account-label" class="store-util-link">Sign In</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="store-section" style="padding-top: 120px;">
+            <div class="container">
+                <div class="store-section-header">
+                    <h2>My Game Library</h2>
+                    <a href="marketplace.html" class="store-btn store-btn-ghost">Browse Marketplace</a>
+                </div>
+                <div id="library-root" class="game-grid">
+                    <div class="store-panel">Loading your library...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="assets/logo.png" alt="Elyndor" class="footer-logo" width="240" height="240" loading="lazy">
+                <p>An Indian game studio.</p>
+            </div>
+            <div class="footer-contact">
+                <h3>Contact</h3>
+                <p>Nashik, Maharashtra, India</p>
+                <p><a href="mailto:contact@elyndorinteractive.in">contact@elyndorinteractive.in</a></p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Elyndor Interactive. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=5.0"></script>
+    <script src="store.js?v=1.0"></script>
+    <script>
+        (function () {
+            'use strict';
+            const S = window.ElyndorStore;
+
+            async function loadLibrary() {
+                const root = document.getElementById('library-root');
+                const user = await S.getSessionUser();
+                if (!user) {
+                    root.innerHTML = `<div class="store-panel"><p>Sign in to access your purchased games and secure downloads.</p><a href="account.html?redirect=${encodeURIComponent(window.location.href)}" class="store-btn store-btn-primary" style="margin-top:1rem;">Sign In</a></div>`;
+                    return;
+                }
+
+                try {
+                    const data = await S.apiFetch('/library');
+                    if (!data.library.length) {
+                        root.innerHTML = `<div class="store-panel"><p>You haven't acquired any titles yet.</p><a href="marketplace.html" class="store-btn store-btn-primary" style="margin-top:1rem;">Explore Elyndor Marketplace</a></div>`;
+                        return;
+                    }
+
+                    root.innerHTML = data.library.map(entry => {
+                        const g = entry.game;
+                        const latestBuild = g.builds && g.builds[0];
+                        return `
+                            <article class="store-card">
+                                <div class="store-card-art">
+                                    <img src="${S.escapeHtml(g.coverImageUrl)}" alt="${S.escapeHtml(g.title)}">
+                                </div>
+                                <div class="store-card-body">
+                                    <h3 class="store-card-title">${S.escapeHtml(g.title)}</h3>
+                                    <div class="store-card-meta">
+                                        <span>Version ${S.escapeHtml(g.currentVersion)}</span>
+                                        <span>• Acquired ${new Date(entry.grantedAt).toLocaleDateString('en-IN')}</span>
+                                    </div>
+                                    ${latestBuild ? `<p style="font-size:0.82rem; color:var(--color-muted);">${S.escapeHtml(latestBuild.platform)} • ${(latestBuild.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB</p>` : ''}
+                                    <div class="store-card-footer">
+                                        <a href="game.html?slug=${encodeURIComponent(g.slug)}" class="store-btn store-btn-ghost">Details</a>
+                                        ${latestBuild
+                                            ? `<button type="button" class="store-btn store-btn-primary" data-download-game="${S.escapeHtml(g.id)}" data-build-id="${S.escapeHtml(latestBuild.id)}">Download Build</button>`
+                                            : (g.externalStoreUrl ? `<a href="${S.escapeHtml(g.externalStoreUrl)}" target="_blank" rel="noopener noreferrer" class="store-btn store-btn-primary">Open Store Page</a>` : `<span style="font-size:0.82rem; color:var(--color-muted);">Build Pending</span>`)}
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('');
+
+                    root.querySelectorAll('[data-download-game]').forEach(btn => {
+                        btn.addEventListener('click', async () => {
+                            try {
+                                const gameId = btn.getAttribute('data-download-game');
+                                const buildId = btn.getAttribute('data-build-id');
+                                const res = await S.apiFetch(`/library/${encodeURIComponent(gameId)}/download`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ buildId }),
+                                });
+                                const url = res.downloadUrl.startsWith('http')
+                                    ? res.downloadUrl
+                                    : S.API_BASE.replace(/\/api$/, '') + res.downloadUrl;
+                                window.location.href = url;
+                            } catch (err) {
+                                S.showToast(err.message);
+                            }
+                        });
+                    });
+                } catch (err) {
+                    root.innerHTML = `<div class="store-panel">${S.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', loadLibrary);
+        })();
+    </script>
+</body>
+
+</html>

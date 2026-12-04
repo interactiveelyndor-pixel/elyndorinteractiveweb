@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart &amp; Checkout | Elyndor Marketplace</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="store.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+    <header id="header">
+        <nav>
+            <a href="index.html"><img src="assets/logo.png" alt="Elyndor Interactive" class="logo-img" width="140" height="140"></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="marketplace.html">Marketplace</a></li>
+                <li><a href="games.html">Games</a></li>
+                <li><a href="apps.html">STREETPLAY</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="team.html">The Team</a></li>
+                <li><a href="careers.html">Careers</a></li>
+            </ul>
+            <div class="store-utility-bar">
+                <a href="account.html#wishlist" class="store-util-link">Wishlist <span id="store-nav-wishlist-count" class="store-count-pill">0</span></a>
+                <a href="cart.html" class="store-util-link active">Cart <span id="store-nav-cart-count" class="store-count-pill">0</span></a>
+                <a href="library.html" class="store-util-link">Library</a>
+                <a href="account.html" id="store-nav-account-label" class="store-util-link">Sign In</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="store-section" style="padding-top: 120px;">
+            <div class="container">
+                <div class="store-section-header">
+                    <h2>Shopping Cart &amp; Checkout</h2>
+                    <a href="marketplace.html" class="store-btn store-btn-ghost">Continue Browsing</a>
+                </div>
+                <div id="cart-root" class="store-detail-layout" style="padding-top: 1rem;">
+                    <div class="store-panel">Loading cart...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="assets/logo.png" alt="Elyndor" class="footer-logo" width="240" height="240" loading="lazy">
+                <p>An Indian game studio.</p>
+            </div>
+            <div class="footer-contact">
+                <h3>Contact</h3>
+                <p>Nashik, Maharashtra, India</p>
+                <p><a href="mailto:contact@elyndorinteractive.in">contact@elyndorinteractive.in</a></p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Elyndor Interactive. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=5.0"></script>
+    <script src="store.js?v=1.0"></script>
+    <script>
+        (function () {
+            'use strict';
+            const S = window.ElyndorStore;
+            let activePromo = '';
+
+            async function loadCart() {
+                const user = await S.getSessionUser();
+                const root = document.getElementById('cart-root');
+                if (!user) {
+                    root.innerHTML = `<div class="store-panel"><p>Please sign in to view your cart and complete checkout.</p><a href="account.html?redirect=${encodeURIComponent(window.location.href)}" class="store-btn store-btn-primary" style="margin-top:1rem;">Sign In / Register</a></div>`;
+                    return;
+                }
+
+                try {
+                    const q = activePromo ? `?promo=${encodeURIComponent(activePromo)}` : '';
+                    const cart = await S.apiFetch('/cart' + q);
+
+                    if (!cart.items.length) {
+                        root.innerHTML = `<div class="store-panel"><p>Your cart is empty.</p><a href="marketplace.html" class="store-btn store-btn-primary" style="margin-top:1rem;">Browse Elyndor Marketplace</a></div>`;
+                        return;
+                    }
+
+                    const itemsHtml = cart.items.map(item => `
+                        <div class="store-panel" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+                            <div style="display:flex; align-items:center; gap:1rem;">
+                                <img src="${S.escapeHtml(item.coverImageUrl)}" alt="${S.escapeHtml(item.title)}" style="width:88px; height:58px; object-fit:cover; border-radius:4px;">
+                                <div>
+                                    <h3 style="font-size:1.05rem;">${S.escapeHtml(item.title)}</h3>
+                                    <div style="font-size:0.82rem; color:var(--color-muted);">
+                                        Qty: ${item.quantity} • ${item.taxMode === 'INCLUSIVE' ? 'GST Included' : 'GST Extra'} (${(item.gstRateBps / 100).toFixed(0)}%)
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-weight:700;">${S.formatInr(item.finalTotalPaise)}</div>
+                                <button type="button" class="store-btn store-btn-ghost" style="margin-top:0.4rem; padding:0.3rem 0.65rem; font-size:0.78rem;" data-remove-id="${S.escapeHtml(item.gameId)}">Remove</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    const t = cart.totals;
+                    root.innerHTML = `
+                        <div>${itemsHtml}</div>
+                        <aside class="store-panel">
+                            <h3 style="margin-bottom:1rem;">Order Summary</h3>
+                            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                                <input id="promo-input" class="store-input" style="flex:1;" placeholder="Promo code" value="${S.escapeHtml(activePromo)}">
+                                <button type="button" id="apply-promo-btn" class="store-btn">Apply</button>
+                            </div>
+                            <div style="display:grid; gap:0.55rem; font-size:0.92rem;">
+                                <div style="display:flex; justify-content:space-between;"><span>Listed Subtotal</span><span>${S.formatInr(t.subtotalPaise)}</span></div>
+                                <div style="display:flex; justify-content:space-between; color:#4CAF50;"><span>Discounts</span><span>-${S.formatInr(t.discountPaise)}</span></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Taxable Value</span><span>${S.formatInr(t.taxableValuePaise)}</span></div>
+                                <div style="display:flex; justify-content:space-between;"><span>GST</span><span>${S.formatInr(t.gstPaise)}</span></div>
+                                <hr style="border-color:rgba(255,255,255,0.1); margin:0.4rem 0;">
+                                <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700; color:var(--color-white);">
+                                    <span>Final Payable</span><span>${S.formatInr(t.totalPaise)}</span>
+                                </div>
+                            </div>
+                            <button type="button" id="checkout-btn" class="store-btn store-btn-primary" style="width:100%; margin-top:1.25rem;">
+                                ${t.totalPaise === 0 ? 'Claim Free Game' : 'Proceed to Secure Payment (UPI / Cards / Netbanking)'}
+                            </button>
+                        </aside>
+                    `;
+
+                    document.querySelectorAll('[data-remove-id]').forEach(btn => {
+                        btn.addEventListener('click', async () => {
+                            await S.apiFetch(`/cart/items/${encodeURIComponent(btn.getAttribute('data-remove-id'))}`, { method: 'DELETE' });
+                            S.syncUtilityCounters();
+                            loadCart();
+                        });
+                    });
+
+                    document.getElementById('apply-promo-btn').addEventListener('click', () => {
+                        activePromo = document.getElementById('promo-input').value.trim();
+                        loadCart();
+                    });
+
+                    document.getElementById('checkout-btn').addEventListener('click', () => startCheckout(user));
+                } catch (err) {
+                    root.innerHTML = `<div class="store-panel">${S.escapeHtml(err.message)}</div>`;
+                }
+            }
+
+            async function startCheckout(user) {
+                try {
+                    const idempotencyKey = 'chk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+                    const created = await S.apiFetch('/checkout/create-order', {
+                        method: 'POST',
+                        body: JSON.stringify({ promoCode: activePromo || undefined, idempotencyKey }),
+                    });
+
+                    if (created.freeClaim) {
+                        S.showToast('Order confirmed! Added to My Library.');
+                        window.location.href = 'library.html';
+                        return;
+                    }
+
+                    if (!window.Razorpay) {
+                        S.showToast('Razorpay SDK failed to load.');
+                        return;
+                    }
+
+                    const options = {
+                        key: created.razorpayKeyId,
+                        amount: created.order.totalPaise,
+                        currency: created.order.currency,
+                        name: 'Elyndor Interactive',
+                        description: `Order ${created.order.orderNumber}`,
+                        order_id: created.providerOrderId,
+                        prefill: { email: user.email, name: user.displayName || '' },
+                        theme: { color: '#d4af37' },
+                        handler: async function (response) {
+                            try {
+                                await S.apiFetch('/checkout/verify', {
+                                    method: 'POST',
+                                    body: JSON.stringify({
+                                        razorpayOrderId: response.razorpay_order_id,
+                                        razorpayPaymentId: response.razorpay_payment_id,
+                                        razorpaySignature: response.razorpay_signature,
+                                    }),
+                                });
+                                S.showToast('Payment verified! Game added to My Library.');
+                                window.location.href = 'library.html';
+                            } catch (err) {
+                                S.showToast('Verification failed: ' + err.message);
+                            }
+                        },
+                    };
+
+                    const rzp = new window.Razorpay(options);
+                    rzp.on('payment.failed', (resp) => {
+                        S.showToast('Payment failed: ' + (resp.error?.description || 'Try again'));
+                    });
+                    rzp.open();
+                } catch (err) {
+                    S.showToast(err.message);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', loadCart);
+        })();
+    </script>
+</body>
+
+</html>

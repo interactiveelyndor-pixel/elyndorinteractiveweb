@@ -1,0 +1,514 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ProductAvailability {
+  AVAILABLE
+  UPCOMING
+  UNAVAILABLE
+}
+
+enum TaxMode {
+  INCLUSIVE
+  EXCLUSIVE
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_PAISE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum AdminPermissionRole {
+  SUPER_ADMIN
+  CATALOG_MANAGER
+  FINANCE_MANAGER
+  SUPPORT_AGENT
+}
+
+enum NotificationType {
+  WISHLIST_LAUNCH
+  WISHLIST_SALE
+  GAME_UPDATE
+  ORDER_RECEIPT
+  SYSTEM
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  passwordHash    String?
+  googleId        String?    @unique
+  emailVerified   Boolean    @default(false)
+  status          UserStatus @default(ACTIVE)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  lastLoginAt     DateTime?
+
+  profile         UserProfile?
+  wishlist        Wishlist?
+  cart            ShoppingCart?
+  orders          Order[]
+  entitlements    GameEntitlement[]
+  downloads       Download[]
+  reviews         Review[]
+  notifications   Notification[]
+  adminRole       AdminRole?
+  auditLogs       AuditLog[]
+  verifyTokens    EmailVerificationToken[]
+  resetTokens     PasswordResetToken[]
+
+  @@index([email])
+  @@index([status])
+  @@map("Users")
+}
+
+model UserProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  displayName     String
+  avatarUrl       String?
+  countryCode     String   @default("IN")
+  stateCode       String?
+  newsletterOptIn Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("UserProfiles")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("EmailVerificationTokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("PasswordResetTokens")
+}
+
+model AdminRole {
+  id          String              @id @default(cuid())
+  userId      String              @unique
+  role        AdminPermissionRole @default(CATALOG_MANAGER)
+  grantedBy   String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("AdminRoles")
+}
+
+model Game {
+  id                 String              @id @default(cuid())
+  slug               String              @unique
+  title              String
+  subtitle           String?
+  shortDescription   String
+  longDescription    String
+  developerName      String              @default("Elyndor Interactive")
+  publisherName      String              @default("Elyndor Interactive")
+  developerAccountId String?             // Future third-party developer onboarding
+  isOriginal         Boolean             @default(true)
+  isFeatured         Boolean             @default(false)
+  isPopular          Boolean             @default(false)
+  isPublished        Boolean             @default(false)
+  availability       ProductAvailability @default(UPCOMING)
+  preorderEnabled    Boolean             @default(false)
+  allowMultipleKeys  Boolean             @default(false)
+  reviewsEnabled     Boolean             @default(false)
+
+  // Pricing & Indian GST (stored in paise to avoid floating-point drift)
+  currency           String              @default("INR")
+  pricePaise         Int                 @default(0)
+  taxMode            TaxMode             @default(INCLUSIVE)
+  gstRateBps         Int                 @default(1800) // 18.00% = 1800 basis points
+  hsnSacCode         String              @default("998431")
+
+  // Metadata
+  releaseDate        DateTime?
+  currentVersion     String              @default("1.0.0")
+  platforms          String[]            @default(["Windows"])
+  systemRequirements Json?               // { minimum: {...}, recommended: {...} }
+  coverImageUrl      String
+  heroBannerUrl      String?
+  trailerUrl         String?
+  externalStoreUrl   String?             // Optional Play Store / itch.io link
+
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  categories         GameCategoryLink[]
+  tags               GameTagLink[]
+  images             GameImage[]
+  builds             GameBuild[]
+  wishlistItems      WishlistItem[]
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+  entitlements       GameEntitlement[]
+  downloads          Download[]
+  reviews            Review[]
+  discounts          Discount[]
+
+  @@index([slug])
+  @@index([isPublished, availability])
+  @@index([releaseDate])
+  @@map("Games")
+}
+
+model GameCategory {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  name        String
+  description String?
+  games       GameCategoryLink[]
+
+  @@map("GameCategories")
+}
+
+model GameCategoryLink {
+  gameId     String
+  categoryId String
+  game       Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  category   GameCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, categoryId])
+  @@map("GameCategoryLinks")
+}
+
+model GameTag {
+  id    String        @id @default(cuid())
+  slug  String        @unique
+  name  String
+  games GameTagLink[]
+
+  @@map("GameTags")
+}
+
+model GameTagLink {
+  gameId String
+  tagId  String
+  game   Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  tag    GameTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, tagId])
+  @@map("GameTagLinks")
+}
+
+model GameImage {
+  id        String   @id @default(cuid())
+  gameId    String
+  url       String
+  altText   String?
+  kind      String   @default("SCREENSHOT") // SCREENSHOT | ARTWORK
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, sortOrder])
+  @@map("GameImages")
+}
+
+model GameBuild {
+  id            String   @id @default(cuid())
+  gameId        String
+  version       String
+  platform      String   @default("Windows")
+  storageKey    String   // Private R2/S3 object key (never public URL)
+  fileName      String
+  fileSizeBytes BigInt
+  sha256        String
+  changelog     String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  game          Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  downloads     Download[]
+
+  @@unique([gameId, version, platform])
+  @@index([gameId, isActive])
+  @@map("GameBuilds")
+}
+
+model Discount {
+  id          String       @id @default(cuid())
+  gameId      String?
+  code        String?      @unique // Null for automatic store-wide/game sale
+  name        String
+  type        DiscountType @default(PERCENTAGE)
+  value       Int          // Percentage (1-95) or paise
+  startsAt    DateTime
+  endsAt      DateTime
+  isActive    Boolean      @default(true)
+  maxUses     Int?
+  usedCount   Int          @default(0)
+  createdAt   DateTime     @default(now())
+
+  game        Game?        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, isActive, startsAt, endsAt])
+  @@map("Discounts")
+}
+
+model Wishlist {
+  id        String         @id @default(cuid())
+  userId    String         @unique
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+
+  @@map("Wishlists")
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  gameId     String
+  notifySale Boolean  @default(true)
+  addedAt    DateTime @default(now())
+
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, gameId])
+  @@index([gameId])
+  @@map("WishlistItems")
+}
+
+model ShoppingCart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  updatedAt DateTime   @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@map("ShoppingCarts")
+}
+
+model CartItem {
+  id        String       @id @default(cuid())
+  cartId    String
+  gameId    String
+  quantity  Int          @default(1)
+  addedAt   DateTime     @default(now())
+
+  cart      ShoppingCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  game      Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, gameId])
+  @@map("CartItems")
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  userId            String
+  status            OrderStatus @default(PENDING)
+  currency          String      @default("INR")
+
+  // Auditable financial breakdown in paise
+  subtotalPaise     Int
+  discountPaise     Int         @default(0)
+  taxableValuePaise Int
+  gstPaise          Int
+  totalPaise        Int
+  gatewayFeePaise   Int         @default(0)
+  refundedPaise     Int         @default(0)
+  promoCode         String?
+  idempotencyKey    String?     @unique
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  paidAt            DateTime?
+
+  user              User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items             OrderItem[]
+  payments          Payment[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("Orders")
+}
+
+model OrderItem {
+  id                String   @id @default(cuid())
+  orderId           String
+  gameId            String
+  gameTitle         String
+  quantity          Int      @default(1)
+  listedPricePaise  Int
+  discountPaise     Int      @default(0)
+  taxMode           TaxMode
+  gstRateBps        Int
+  taxableValuePaise Int
+  gstPaise          Int
+  finalTotalPaise   Int
+
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  game              Game     @relation(fields: [gameId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, gameId])
+  @@map("OrderItems")
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  provider          String        @default("RAZORPAY")
+  providerOrderId   String        @unique
+  providerPaymentId String?       @unique
+  providerSignature String?
+  status            PaymentStatus @default(CREATED)
+  method            String?       // upi | card | netbanking | wallet
+  amountPaise       Int
+  currency          String        @default("INR")
+  gatewayFeePaise   Int           @default(0)
+  failureReason     String?
+  rawPayload        Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+  @@map("Payments")
+}
+
+model GameEntitlement {
+  id          String   @id @default(cuid())
+  userId      String
+  gameId      String
+  orderId     String?
+  grantedBy   String   @default("PURCHASE") // PURCHASE | ADMIN_GRANT | FREE_CLAIM
+  isRevoked   Boolean  @default(false)
+  grantedAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([userId, isRevoked])
+  @@map("GameEntitlements")
+}
+
+model Download {
+  id         String    @id @default(cuid())
+  userId     String
+  gameId     String
+  buildId    String
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game       Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  build      GameBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([userId, gameId])
+  @@index([buildId])
+  @@map("Downloads")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  userId     String
+  gameId     String
+  rating     Int      // 1..5
+  title      String?
+  body       String
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([gameId, isVisible])
+  @@map("Reviews")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  linkUrl   String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("Notifications")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@map("AuditLogs")
+}

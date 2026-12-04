@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listing Details | Elyndor Marketplace</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="store.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header">
+        <nav>
+            <a href="index.html"><img src="assets/logo.png" alt="Elyndor Interactive" class="logo-img" width="140" height="140"></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="marketplace.html" class="active">Marketplace</a></li>
+                <li><a href="games.html">Games</a></li>
+                <li><a href="apps.html">STREETPLAY</a></li>
+                <li><a href="services.html">Services</a></li>
+                <li><a href="team.html">The Team</a></li>
+                <li><a href="careers.html">Careers</a></li>
+            </ul>
+            <div class="store-utility-bar">
+                <a href="account.html#wishlist" class="store-util-link">Wishlist <span id="store-nav-wishlist-count" class="store-count-pill">0</span></a>
+                <a href="cart.html" class="store-util-link">Cart <span id="store-nav-cart-count" class="store-count-pill">0</span></a>
+                <a href="library.html" class="store-util-link">Library</a>
+                <a href="account.html" id="store-nav-account-label" class="store-util-link">Sign In</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="game-detail-root" class="store-detail-layout">
+                <div class="store-panel">Loading game details...</div>
+            </div>
+
+            <section id="game-reviews-section" class="store-section" style="display: none;">
+                <div class="store-section-header">
+                    <h2>Player Reviews</h2>
+                </div>
+                <div id="game-reviews-list"></div>
+                <form id="game-review-form" class="store-panel" style="margin-top: 1.5rem; display: none;">
+                    <h3 style="margin-bottom: 1rem;">Write a Review</h3>
+                    <div class="store-form-group">
+                        <label for="review-rating">Rating (1-5)</label>
+                        <select id="review-rating" class="store-select">
+                            <option value="5">5 - Exceptional</option>
+                            <option value="4">4 - Great</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Needs Work</option>
+                        </select>
+                    </div>
+                    <div class="store-form-group">
+                        <label for="review-title">Title</label>
+                        <input id="review-title" class="store-input" type="text" maxlength="100" placeholder="Summary">
+                    </div>
+                    <div class="store-form-group">
+                        <label for="review-body">Review</label>
+                        <textarea id="review-body" class="store-textarea" rows="4" required minlength="5"></textarea>
+                    </div>
+                    <button type="submit" class="store-btn store-btn-primary">Submit Review</button>
+                </form>
+            </section>
+
+            <section class="store-section">
+                <div class="store-section-header">
+                    <h2>Related Games</h2>
+                </div>
+                <div id="related-games-grid" class="game-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="assets/logo.png" alt="Elyndor" class="footer-logo" width="240" height="240" loading="lazy">
+                <p>An Indian game studio.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Marketplace</h3>
+                <ul>
+                    <li><a href="marketplace.html">Marketplace</a></li>
+                    <li><a href="library.html">My Library</a></li>
+                    <li><a href="cart.html">Cart &amp; Checkout</a></li>
+                    <li><a href="account.html">Account &amp; Wishlist</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h3>Contact</h3>
+                <p>Nashik, Maharashtra, India</p>
+                <p><a href="mailto:contact@elyndorinteractive.in">contact@elyndorinteractive.in</a></p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Elyndor Interactive. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=5.0"></script>
+    <script src="store.js?v=1.0"></script>
+    <script>
+        (function () {
+            'use strict';
+            const S = window.ElyndorStore;
+            const slug = new URLSearchParams(window.location.search).get('slug') || '';
+
+            function renderDetail(game, owned, wishlisted) {
+                document.title = `${game.title} | Elyndor Marketplace`;
+                const root = document.getElementById('game-detail-root');
+                const screenshots = (game.images || []).map(img => `
+                    <img src="${S.escapeHtml(img.url)}" alt="${S.escapeHtml(img.altText || game.title)}" style="width:100%; border-radius:6px; border:1px solid rgba(255,255,255,0.08);" loading="lazy">
+                `).join('');
+
+                const isPurchasable = game.availability === 'AVAILABLE' || (game.availability === 'UPCOMING' && game.preorderEnabled);
+                const priceText = game.pricing?.finalPricePaise > 0
+                    ? `${S.formatInr(game.pricing.finalPricePaise)} (${game.pricing.taxMode === 'INCLUSIVE' ? 'incl. GST' : '+ GST'})`
+                    : 'Free';
+
+                let actionButtons = '';
+                if (owned) {
+                    actionButtons = `<a href="library.html" class="store-btn store-btn-primary">In Your Library — Download</a>`;
+                } else if (isPurchasable) {
+                    actionButtons = `
+                        <button type="button" id="btn-buy-now" class="store-btn store-btn-primary">${game.availability === 'UPCOMING' ? 'Pre-Order Now' : 'Buy Now'}</button>
+                        <button type="button" id="btn-add-cart" class="store-btn">Add to Cart</button>
+                    `;
+                } else if (game.availability === 'UPCOMING') {
+                    actionButtons = `<span class="store-btn store-btn-ghost" style="cursor:default;">Upcoming — Wishlist for Release Notification</span>`;
+                } else {
+                    actionButtons = `<span class="store-btn store-btn-ghost" style="cursor:default;">Currently Unavailable</span>`;
+                }
+
+                const sysReq = game.systemRequirements || {};
+                const reqHtml = (sysReq.minimum || sysReq.recommended) ? `
+                    <div class="store-panel" style="margin-top:1.5rem;">
+                        <h3>System Requirements</h3>
+                        <div class="store-specs-grid">
+                            <div>
+                                <h4 style="color:var(--color-accent); font-size:0.9rem;">Minimum</h4>
+                                <pre style="white-space:pre-wrap; font-family:var(--font-body); font-size:0.85rem; color:var(--color-text);">${S.escapeHtml(JSON.stringify(sysReq.minimum || {}, null, 2))}</pre>
+                            </div>
+                            <div>
+                                <h4 style="color:var(--color-accent); font-size:0.9rem;">Recommended</h4>
+                                <pre style="white-space:pre-wrap; font-family:var(--font-body); font-size:0.85rem; color:var(--color-text);">${S.escapeHtml(JSON.stringify(sysReq.recommended || {}, null, 2))}</pre>
+                            </div>
+                        </div>
+                    </div>
+                ` : '';
+
+                root.innerHTML = `
+                    <div>
+                        <div class="store-featured-media">
+                            <img src="${S.escapeHtml(game.heroBannerUrl || game.coverImageUrl)}" alt="${S.escapeHtml(game.title)}">
+                        </div>
+                        ${game.trailerUrl ? `<div class="store-panel" style="margin-top:1.5rem;"><h3>Official Trailer</h3><p style="margin-top:0.5rem;"><a href="${S.escapeHtml(game.trailerUrl)}" target="_blank" rel="noopener noreferrer" class="store-btn">Watch Trailer</a></p></div>` : ''}
+                        <div class="store-panel" style="margin-top:1.5rem;">
+                            <h3>About This Game</h3>
+                            <p style="margin-top:0.75rem; color:var(--color-text); white-space:pre-line;">${S.escapeHtml(game.longDescription || game.shortDescription)}</p>
+                        </div>
+                        ${screenshots ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem; margin-top:1.5rem;">${screenshots}</div>` : ''}
+                        ${reqHtml}
+                    </div>
+                    <aside>
+                        <div class="store-panel">
+                            <img src="${S.escapeHtml(game.coverImageUrl)}" alt="${S.escapeHtml(game.title)}" style="width:100%; border-radius:6px; margin-bottom:1rem;">
+                            <span class="flagship-label">${S.escapeHtml(game.availability)}</span>
+                            <h1 style="font-size:1.85rem; margin:0.65rem 0 0.35rem;">${S.escapeHtml(game.title)}</h1>
+                            ${game.subtitle ? `<p style="color:var(--color-muted); margin-bottom:1rem;">${S.escapeHtml(game.subtitle)}</p>` : ''}
+                            <div style="font-size:1.35rem; font-weight:700; color:var(--color-white); margin:1rem 0;">${priceText}</div>
+                            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                                ${actionButtons}
+                                <button type="button" id="btn-wishlist" class="store-btn store-btn-ghost ${wishlisted ? 'wishlisted' : ''}">
+                                    ${wishlisted ? '♥ Wishlisted' : '♡ Add to Wishlist'}
+                                </button>
+                                ${game.externalStoreUrl ? `<a href="${S.escapeHtml(game.externalStoreUrl)}" target="_blank" rel="noopener noreferrer" class="store-btn store-btn-ghost">External Store Link</a>` : ''}
+                            </div>
+                            <hr style="border-color:rgba(255,255,255,0.08); margin:1.25rem 0;">
+                            <div style="font-size:0.86rem; color:var(--color-text); display:grid; gap:0.45rem;">
+                                <div><strong>Developer:</strong> ${S.escapeHtml(game.developerName)}</div>
+                                <div><strong>Publisher:</strong> ${S.escapeHtml(game.publisherName)}</div>
+                                <div><strong>Platforms:</strong> ${S.escapeHtml((game.platforms || []).join(', '))}</div>
+                                <div><strong>Version:</strong> ${S.escapeHtml(game.currentVersion || '1.0.0')}</div>
+                                ${game.releaseDate ? `<div><strong>Release Date:</strong> ${new Date(game.releaseDate).toLocaleDateString('en-IN')}</div>` : ''}
+                            </div>
+                        </div>
+                    </aside>
+                `;
+
+                document.getElementById('btn-wishlist')?.addEventListener('click', (e) => S.toggleWishlist(game.id, e.currentTarget));
+                document.getElementById('btn-add-cart')?.addEventListener('click', () => S.addToCart(game.id));
+                document.getElementById('btn-buy-now')?.addEventListener('click', async () => {
+                    await S.addToCart(game.id);
+                    window.location.href = 'cart.html';
+                });
+            }
+
+            async function init() {
+                if (!slug) {
+                    window.location.href = 'marketplace.html';
+                    return;
+                }
+                try {
+                    const data = await S.apiFetch(`/store/games/${encodeURIComponent(slug)}`);
+                    const game = data.game;
+                    let owned = false;
+                    let wishlisted = false;
+                    const user = await S.getSessionUser();
+                    if (user) {
+                        const [lib, wish] = await Promise.all([
+                            S.apiFetch('/library').catch(() => ({ library: [] })),
+                            S.apiFetch('/wishlist').catch(() => ({ items: [] })),
+                        ]);
+                        owned = (lib.library || []).some(e => e.game.id === game.id);
+                        wishlisted = (wish.items || []).some(w => w.game.id === game.id);
+                    }
+                    renderDetail(game, owned, wishlisted);
+
+                    if (game.reviewsEnabled) {
+                        document.getElementById('game-reviews-section').style.display = 'block';
+                        const listEl = document.getElementById('game-reviews-list');
+                        listEl.innerHTML = game.reviews.length
+                            ? game.reviews.map(r => `<div class="store-panel" style="margin-bottom:0.85rem;"><strong>${S.escapeHtml(r.authorName)}</strong> • ${r.rating}/5<p style="margin-top:0.4rem;">${S.escapeHtml(r.body)}</p></div>`).join('')
+                            : '<p style="color:var(--color-muted);">No reviews yet.</p>';
+                        if (owned) {
+                            const form = document.getElementById('game-review-form');
+                            form.style.display = 'block';
+                            form.addEventListener('submit', async (e) => {
+                                e.preventDefault();
+                                try {
+                                    await S.apiFetch(`/store/games/${encodeURIComponent(slug)}/reviews`, {
+                                        method: 'POST',
+                                        body: JSON.stringify({
+                                            rating: parseInt(document.getElementById('review-rating').value, 10),
+                                            title: document.getElementById('review-title').value,
+                                            body: document.getElementById('review-body').value,
+                                        }),
+                                    });
+                                    S.showToast('Review submitted.');
+                                    window.location.reload();
+                                } catch (err) {
+                                    S.showToast(err.message);
+                                }
+                            });
+                        }
+                    }
+
+                    const relEl = document.getElementById('related-games-grid');
+                    relEl.innerHTML = (data.relatedGames || []).map(rg => `
+                        <article class="store-card">
+                            <a href="game.html?slug=${encodeURIComponent(rg.slug)}" style="text-decoration:none; color:inherit;">
+                                <div class="store-card-art"><img src="${S.escapeHtml(rg.coverImageUrl)}" alt="${S.escapeHtml(rg.title)}" loading="lazy"></div>
+                                <div class="store-card-body"><h3 class="store-card-title">${S.escapeHtml(rg.title)}</h3></div>
+                            </a>
+                        </article>
+                    `).join('');
+                } catch {
+                    const fallback = await S.loadFallbackCatalog();
+                    const game = fallback.find(g => g.slug === slug);
+                    if (!game) {
+                        document.getElementById('game-detail-root').innerHTML = '<div class="store-panel">Listing not found. <a href="marketplace.html">Return to Marketplace</a></div>';
+                        return;
+                    }
+                    renderDetail(game, false, false);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+
+</html>

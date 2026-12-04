@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace Admin | Elyndor Interactive</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="store.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header id="header">
+        <nav>
+            <a href="index.html"><img src="assets/logo.png" alt="Elyndor Interactive" class="logo-img" width="140" height="140"></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="marketplace.html">Marketplace</a></li>
+                <li><a href="games.html">Games</a></li>
+                <li><a href="account.html">Account</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="store-section" style="padding-top: 120px;">
+            <div class="container">
+                <div class="store-section-header">
+                    <h2>Elyndor Marketplace Admin Dashboard</h2>
+                    <a href="marketplace.html" class="store-btn store-btn-ghost">View Marketplace</a>
+                </div>
+
+                <div id="admin-gate" class="store-panel" style="display:none;">
+                    Administrator privileges are required. Please <a href="account.html" style="color:var(--color-accent);">sign in with an Admin account</a>.
+                </div>
+
+                <div id="admin-body" style="display:none;">
+                    <!-- Analytics -->
+                    <div id="admin-analytics" class="store-specs-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); margin-bottom: 2rem;"></div>
+
+                    <!-- Create Game Form -->
+                    <form id="admin-create-game-form" class="store-panel" style="margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Create / Publish Game</h3>
+                        <div class="store-specs-grid">
+                            <div class="store-form-group"><label>Slug</label><input id="ag-slug" class="store-input" required placeholder="e.g. turning-tides"></div>
+                            <div class="store-form-group"><label>Title</label><input id="ag-title" class="store-input" required></div>
+                            <div class="store-form-group"><label>Price (Paise, e.g. 39900 = ₹399)</label><input id="ag-price" class="store-input" type="number" min="0" value="0" required></div>
+                            <div class="store-form-group">
+                                <label>Availability</label>
+                                <select id="ag-avail" class="store-select">
+                                    <option value="AVAILABLE">AVAILABLE</option>
+                                    <option value="UPCOMING">UPCOMING</option>
+                                    <option value="UNAVAILABLE">UNAVAILABLE</option>
+                                </select>
+                            </div>
+                            <div class="store-form-group"><label>Cover Image URL</label><input id="ag-cover" class="store-input" required value="assets/logo.png"></div>
+                            <div class="store-form-group"><label>Version</label><input id="ag-version" class="store-input" value="1.0.0"></div>
+                        </div>
+                        <div class="store-form-group"><label>Short Description</label><input id="ag-short" class="store-input" required></div>
+                        <div class="store-form-group"><label>Full Description</label><textarea id="ag-long" class="store-textarea" rows="3" required></textarea></div>
+                        <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem;">
+                            <input id="ag-published" type="checkbox" checked> Publish immediately
+                        </label>
+                        <button type="submit" class="store-btn store-btn-primary">Create Game</button>
+                    </form>
+
+                    <!-- Catalog & Build Upload -->
+                    <div class="store-panel" style="margin-bottom: 2rem; overflow-x:auto;">
+                        <h3 style="margin-bottom: 1rem;">Catalog &amp; Builds</h3>
+                        <table class="store-table">
+                            <thead>
+                                <tr><th>Title</th><th>Availability</th><th>Price</th><th>Version</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="admin-games-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Orders -->
+                    <div class="store-panel" style="margin-bottom: 2rem; overflow-x:auto;">
+                        <h3 style="margin-bottom: 1rem;">Recent Orders</h3>
+                        <table class="store-table">
+                            <thead>
+                                <tr><th>Order #</th><th>Customer</th><th>Total</th><th>GST</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Users -->
+                    <div class="store-panel" style="overflow-x:auto;">
+                        <h3 style="margin-bottom: 1rem;">Registered Users</h3>
+                        <table class="store-table">
+                            <thead>
+                                <tr><th>Email</th><th>Name</th><th>Status</th><th>Orders</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="admin-users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js?v=5.0"></script>
+    <script src="store.js?v=1.0"></script>
+    <script>
+        (function () {
+            'use strict';
+            const S = window.ElyndorStore;
+
+            async function loadAdmin() {
+                const user = await S.getSessionUser();
+                if (!user || !user.adminRole) {
+                    document.getElementById('admin-gate').style.display = 'block';
+                    return;
+                }
+                document.getElementById('admin-body').style.display = 'block';
+
+                const [analytics, gamesRes, ordersRes, usersRes] = await Promise.all([
+                    S.apiFetch('/admin/analytics'),
+                    S.apiFetch('/admin/games'),
+                    S.apiFetch('/admin/orders'),
+                    S.apiFetch('/admin/users'),
+                ]);
+
+                document.getElementById('admin-analytics').innerHTML = `
+                    <div class="store-panel"><div style="color:var(--color-muted); font-size:0.8rem;">Total Sales</div><div style="font-size:1.6rem; font-weight:700;">${analytics.totalSales}</div></div>
+                    <div class="store-panel"><div style="color:var(--color-muted); font-size:0.8rem;">Gross Revenue</div><div style="font-size:1.6rem; font-weight:700;">${S.formatInr(analytics.grossRevenuePaise)}</div></div>
+                    <div class="store-panel"><div style="color:var(--color-muted); font-size:0.8rem;">Revenue (Excl. GST)</div><div style="font-size:1.6rem; font-weight:700;">${S.formatInr(analytics.revenueExclGstPaise)}</div></div>
+                    <div class="store-panel"><div style="color:var(--color-muted); font-size:0.8rem;">Avg Order Value</div><div style="font-size:1.6rem; font-weight:700;">${S.formatInr(analytics.averageOrderValuePaise)}</div></div>
+                `;
+
+                document.getElementById('admin-games-tbody').innerHTML = gamesRes.games.map(g => `
+                    <tr>
+                        <td>${S.escapeHtml(g.title)}</td>
+                        <td>${S.escapeHtml(g.availability)} (${g.isPublished ? 'Live' : 'Draft'})</td>
+                        <td>${S.formatInr(g.pricePaise)}</td>
+                        <td>${S.escapeHtml(g.currentVersion)}</td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <button type="button" class="store-btn store-btn-ghost" data-toggle-pub="${S.escapeHtml(g.id)}" data-pub="${!g.isPublished}">${g.isPublished ? 'Unpublish' : 'Publish'}</button>
+                            <button type="button" class="store-btn store-btn-ghost" data-del-game="${S.escapeHtml(g.id)}">Archive/Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                document.getElementById('admin-orders-tbody').innerHTML = ordersRes.orders.map(o => `
+                    <tr>
+                        <td>${S.escapeHtml(o.orderNumber)}</td>
+                        <td>${S.escapeHtml(o.user?.email || '')}</td>
+                        <td>${S.formatInr(o.totalPaise)}</td>
+                        <td>${S.formatInr(o.gstPaise)}</td>
+                        <td>${S.escapeHtml(o.status)}</td>
+                        <td>${o.status === 'PAID' ? `<button type="button" class="store-btn store-btn-ghost" data-refund="${S.escapeHtml(o.id)}">Refund</button>` : '-'}</td>
+                    </tr>
+                `).join('');
+
+                document.getElementById('admin-users-tbody').innerHTML = usersRes.users.map(u => `
+                    <tr>
+                        <td>${S.escapeHtml(u.email)}</td>
+                        <td>${S.escapeHtml(u.profile?.displayName || '')}</td>
+                        <td>${S.escapeHtml(u.status)}</td>
+                        <td>${u._count.orders}</td>
+                        <td><button type="button" class="store-btn store-btn-ghost" data-user-status="${S.escapeHtml(u.id)}" data-next="${u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}">${u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}</button></td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('admin-create-game-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await S.apiFetch('/admin/games', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            slug: document.getElementById('ag-slug').value.trim(),
+                            title: document.getElementById('ag-title').value.trim(),
+                            pricePaise: parseInt(document.getElementById('ag-price').value, 10) || 0,
+                            availability: document.getElementById('ag-avail').value,
+                            coverImageUrl: document.getElementById('ag-cover').value.trim(),
+                            currentVersion: document.getElementById('ag-version').value.trim(),
+                            shortDescription: document.getElementById('ag-short').value.trim(),
+                            longDescription: document.getElementById('ag-long').value.trim(),
+                            isPublished: document.getElementById('ag-published').checked,
+                        }),
+                    });
+                    S.showToast('Game created.');
+                    loadAdmin();
+                } catch (err) {
+                    S.showToast(err.message);
+                }
+            });
+
+            document.addEventListener('click', async (e) => {
+                const pubBtn = e.target.closest('[data-toggle-pub]');
+                if (pubBtn) {
+                    await S.apiFetch(`/admin/games/${pubBtn.getAttribute('data-toggle-pub')}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ isPublished: pubBtn.getAttribute('data-pub') === 'true' }),
+                    });
+                    loadAdmin();
+                }
+                const delBtn = e.target.closest('[data-del-game]');
+                if (delBtn && confirm('Archive/delete this game?')) {
+                    await S.apiFetch(`/admin/games/${delBtn.getAttribute('data-del-game')}`, { method: 'DELETE' });
+                    loadAdmin();
+                }
+                const refBtn = e.target.closest('[data-refund]');
+                if (refBtn && confirm('Refund this order and revoke entitlement?')) {
+                    await S.apiFetch(`/admin/orders/${refBtn.getAttribute('data-refund')}/refund`, { method: 'POST' });
+                    loadAdmin();
+                }
+                const usrBtn = e.target.closest('[data-user-status]');
+                if (usrBtn) {
+                    await S.apiFetch(`/admin/users/${usrBtn.getAttribute('data-user-status')}/status`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status: usrBtn.getAttribute('data-next') }),
+                    });
+                    loadAdmin();
+                }
+            });
+
+            document.addEventListener('DOMContentLoaded', loadAdmin);
+        })();
+    </script>
+</body>
+
+</html>

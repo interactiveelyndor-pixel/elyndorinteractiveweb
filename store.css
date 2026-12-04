@@ -1,0 +1,411 @@
+/* Elyndor Storefront Extension Styles
+   Strictly extends style.css design tokens (#050505, #d4af37, #a33a2e, Cinzel, Outfit) */
+
+.store-utility-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-left: 1.5rem;
+}
+
+.store-util-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.store-util-link:hover,
+.store-util-link.active {
+    color: var(--color-accent);
+    border-color: rgba(212, 175, 55, 0.45);
+}
+
+.store-count-pill {
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--color-accent);
+    border-radius: 9999px;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Store Hero */
+.store-hero {
+    padding: calc(var(--hero-padding-top) - 40px) 0 3.5rem;
+    background: linear-gradient(180deg, rgba(163, 58, 46, 0.08) 0%, var(--color-bg) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.store-featured-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+}
+
+.store-featured-media {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0c0c0c;
+    aspect-ratio: 16 / 9;
+}
+
+.store-featured-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.store-featured-meta h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    margin: 0.75rem 0 0.75rem;
+}
+
+.store-featured-meta p {
+    color: var(--color-text);
+    max-width: 58ch;
+    margin-bottom: 1.5rem;
+}
+
+/* Filter & Search Bar */
+.store-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 2rem 0 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.store-genre-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.store-pill-btn {
+    background: #0e0e0e;
+    color: var(--color-text);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.store-pill-btn:hover,
+.store-pill-btn.active {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: rgba(212, 175, 55, 0.08);
+}
+
+.store-search-input {
+    background: #0c0c0c;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-white);
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    min-width: 240px;
+}
+
+.store-search-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+/* Store Sections & Cards */
+.store-section {
+    padding: 3rem 0;
+}
+
+.store-section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 0.75rem;
+}
+
+.store-section-header h2 {
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.store-card {
+    background: #11100f;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.store-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 175, 55, 0.4);
+}
+
+.store-card-art {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #090909;
+    overflow: hidden;
+}
+
+.store-card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.store-card-body {
+    padding: 1.15rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.55rem;
+}
+
+.store-card-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    color: var(--color-heading);
+    margin: 0;
+}
+
+.store-card-meta {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.store-card-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.store-price {
+    font-weight: 700;
+    color: var(--color-white);
+    font-size: 1rem;
+}
+
+.store-price-strike {
+    color: var(--color-muted);
+    text-decoration: line-through;
+    font-size: 0.82rem;
+    margin-right: 0.4rem;
+    font-weight: 400;
+}
+
+.store-discount-tag {
+    background: #247a4a;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    margin-right: 0.4rem;
+}
+
+.store-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.store-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--color-accent);
+    background: transparent;
+    color: var(--color-accent);
+    transition: all 0.25s ease;
+}
+
+.store-btn:hover {
+    background: var(--color-accent);
+    color: #050505;
+}
+
+.store-btn-primary {
+    background: var(--color-accent);
+    color: #050505;
+}
+
+.store-btn-primary:hover {
+    background: #e3bf4c;
+    border-color: #e3bf4c;
+}
+
+.store-btn-ghost {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--color-text);
+}
+
+.store-btn-ghost:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: transparent;
+}
+
+.store-btn-ghost.wishlisted {
+    border-color: var(--color-primary);
+    color: #f0ece4;
+    background: rgba(163, 58, 46, 0.25);
+}
+
+/* Game Detail Page */
+.store-detail-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2.5rem;
+    padding-top: 115px;
+    padding-bottom: 4rem;
+}
+
+.store-panel {
+    background: #0e0d0c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.store-specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.store-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.store-form-group label {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.store-input,
+.store-select,
+.store-textarea {
+    background: #070707;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--color-white);
+    padding: 0.65rem 0.85rem;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+}
+
+.store-input:focus,
+.store-select:focus,
+.store-textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+.store-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.store-table th,
+.store-table td {
+    padding: 0.85rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.store-table th {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.store-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: #141312;
+    border: 1px solid var(--color-accent);
+    color: var(--color-white);
+    padding: 0.85rem 1.25rem;
+    border-radius: 6px;
+    z-index: 2500;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 960px) {
+    .store-featured-grid,
+    .store-detail-layout,
+    .store-specs-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .store-utility-bar {
+        display: none;
+    }
+    .store-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .store-search-input {
+        min-width: 100%;
+    }
+}
