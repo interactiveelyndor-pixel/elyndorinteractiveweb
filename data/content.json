@@ -130,6 +130,19 @@
     "membersCount": 20,
     "label": "OUR TEAM"
   },
+  "marketplace": {
+    "badge": "UPCOMING RELEASES & STREETPLAY",
+    "title": "Elyndor Marketplace",
+    "subtitle": "Discover our upcoming games in active development, pre-register for early access, and experience STREETPLAY.",
+    "upcomingHeading": "Upcoming Games",
+    "upcomingDesc": "Exciting new worlds and experiences currently in active development.",
+    "streetplayEyebrow": "Introducing STREETPLAY",
+    "streetplayTitle": "STREETPLAY",
+    "streetplayDesc": "Turn your city into a real-world playground. Explore neighborhoods, capture GPS territories on foot, outpace rival runner squads, and forge health into unforgettable civic adventure.",
+    "streetplayCta": "⚡ Pre-Register for Beta",
+    "streetplayWaitlistTitle": "Join The StreetPlay Alpha & Beta Squad",
+    "streetplayWaitlistDesc": "Be the first to claim your territory when beta testing rolls out in your city. Early pilots will receive exclusive founding crew badges and territory bonuses."
+  },
   "contact": {
     "heading": "Connect With Us",
     "desc": "Got a project, a press inquiry, or just want to say hey — we'd love to hear from you.",
