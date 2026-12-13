@@ -1,0 +1,3 @@
+server/storage/*.db
+server/storage/*.db-shm
+server/storage/*.db-wal

@@ -29,6 +29,7 @@
 
     <link rel="stylesheet" href="style.css?v=5.0">
     <link rel="stylesheet" href="apps.css?v=2.0">
+    <link rel="stylesheet" href="marketplace.css?v=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
@@ -192,11 +193,243 @@
                     Discover our upcoming games in active development, pre-register for early access, and experience STREETPLAY.
                 </p>
                 <div class="mp-quick-nav">
-                    <a href="#upcoming" class="mp-pill-btn mp-pill-gold">★ Upcoming Games</a>
+                    <a href="#mp-ecosystem" class="mp-pill-btn mp-pill-gold">★ Browse Marketplace</a>
                     <a href="#streetplay" class="mp-pill-btn mp-pill-cyan">⚡ Explore STREETPLAY</a>
                 </div>
             </div>
         </section>
+
+        <!-- ELYNDOR DIGITAL MARKETPLACE ECOSYSTEM -->
+        <section id="mp-ecosystem" class="mp-ecosystem" style="padding-top: 0;">
+            <!-- Command Bar -->
+            <div class="mp-command-bar">
+                <div class="mp-command-inner">
+                    <div class="mp-nav-tabs" role="tablist">
+                        <button type="button" class="mp-tab-btn active" data-view="storefront">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                            <span>Storefront</span>
+                        </button>
+                        <button type="button" class="mp-tab-btn" data-view="library">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                            <span>Library</span>
+                        </button>
+                        <button type="button" class="mp-tab-btn" data-view="wishlist">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                            <span>Wishlist</span>
+                        </button>
+                        <button type="button" class="mp-tab-btn" data-view="community">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Community</span>
+                        </button>
+                        <button type="button" class="mp-tab-btn" data-view="dashboard">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>Dashboard</span>
+                        </button>
+                        <button type="button" class="mp-tab-btn" data-view="admin" style="display:none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                            <span>Admin Panel</span>
+                        </button>
+                    </div>
+
+                    <div class="mp-command-actions">
+                        <div class="mp-search-wrap">
+                            <svg class="mp-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="mp-search-input" class="mp-search-input" placeholder="Search games, assets, tags...">
+                            <div id="mp-autocomplete" class="mp-autocomplete"></div>
+                        </div>
+
+                        <div id="mp-notif-wrap" style="position:relative; display:none;">
+                            <button type="button" id="mp-notif-btn" class="mp-icon-btn" title="Notifications">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                <span id="mp-notif-count" class="mp-badge-count">0</span>
+                            </button>
+                            <div id="mp-notif-dropdown" class="mp-notif-dropdown">
+                                <div style="padding:0.65rem 0.85rem; border-bottom:1px solid var(--mp-border); font-weight:600; font-size:0.84rem; color:var(--mp-gold);">Notifications</div>
+                                <div id="mp-notif-list"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="mp-cart-btn" class="mp-icon-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                            <span>Cart</span>
+                            <span id="mp-cart-count" class="mp-badge-count">0</span>
+                        </button>
+
+                        <button type="button" id="mp-account-btn" class="mp-icon-btn">
+                            <span>Sign In</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mp-main-container">
+                <!-- VIEW 1: STOREFRONT -->
+                <div id="view-storefront" class="mp-view active">
+                    <div id="mp-featured-carousel" class="mp-carousel"></div>
+
+                    <div class="mp-filters-bar">
+                        <div class="mp-filter-group">
+                            <select id="mp-filter-category" class="mp-select">
+                                <option value="all">All Categories</option>
+                                <option value="Upcoming Games">Upcoming Games</option>
+                                <option value="Live Games">Live Games</option>
+                                <option value="Apps & Civic Tech">Apps &amp; Civic Tech</option>
+                                <option value="Creative Assets">Creative Assets</option>
+                            </select>
+                            <select id="mp-filter-type" class="mp-select">
+                                <option value="all">All Types</option>
+                                <option value="game">Games</option>
+                                <option value="software">Software / Apps</option>
+                                <option value="asset">Creative Assets</option>
+                            </select>
+                            <select id="mp-filter-status" class="mp-select">
+                                <option value="all">All Availability</option>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="pre_register">Pre-Register</option>
+                                <option value="in_development">In Development</option>
+                                <option value="available">Available Now</option>
+                            </select>
+                            <label id="mp-discount-filter-label" style="display:none; align-items:center; gap:0.4rem; font-size:0.84rem; color:var(--mp-body); cursor:pointer;">
+                                <input type="checkbox" id="mp-filter-discount"> Special Offers Only
+                            </label>
+                        </div>
+                        <div class="mp-filter-group">
+                            <select id="mp-filter-sort" class="mp-select">
+                                <option value="featured">Sort: Featured</option>
+                                <option value="trending">Sort: Trending</option>
+                                <option value="popular">Sort: Most Popular</option>
+                                <option value="newest">Sort: Newest</option>
+                                <option value="rating">Highest Rated</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mp-section-head">
+                        <h2>Marketplace Catalogue</h2>
+                        <span id="mp-catalog-count" style="color:var(--mp-muted); font-size:0.85rem;"></span>
+                    </div>
+                    <div id="mp-catalog-grid" class="mp-grid"></div>
+
+                    <div id="mp-deals-section" style="display:none;">
+                        <div class="mp-section-head">
+                            <h2>Special Offers &amp; Discounts</h2>
+                        </div>
+                        <div id="mp-deals-grid" class="mp-grid"></div>
+                    </div>
+
+                    <div class="mp-section-head">
+                        <h2>Upcoming &amp; Pre-Registration</h2>
+                    </div>
+                    <div id="mp-upcoming-shelf" class="mp-grid"></div>
+
+                    <div id="mp-recent-section" style="display:none;">
+                        <div class="mp-section-head">
+                            <h2>Recently Viewed</h2>
+                        </div>
+                        <div id="mp-recent-grid" class="mp-grid"></div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: LIBRARY -->
+                <div id="view-library" class="mp-view">
+                    <div class="mp-section-head"><h2>Personal Library</h2></div>
+                    <div id="mp-library-content"></div>
+                </div>
+
+                <!-- VIEW 3: WISHLIST -->
+                <div id="view-wishlist" class="mp-view">
+                    <div class="mp-section-head"><h2>Wishlists</h2></div>
+                    <div id="mp-wishlist-content"></div>
+                </div>
+
+                <!-- VIEW 4: COMMUNITY -->
+                <div id="view-community" class="mp-view">
+                    <div class="mp-section-head">
+                        <h2>Elyndor Community Hub</h2>
+                        <a href="https://discord.gg/b9na59dbra" target="_blank" rel="noopener noreferrer" class="mp-btn mp-btn-gold" style="text-decoration:none; letter-spacing:1px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                            <span>DISCORD</span>
+                        </a>
+                    </div>
+                    <div id="mp-community-content"></div>
+                </div>
+
+                <!-- VIEW 5: DASHBOARD -->
+                <div id="view-dashboard" class="mp-view">
+                    <div class="mp-section-head"><h2>Personal Dashboard &amp; Account</h2></div>
+                    <div id="mp-dashboard-content"></div>
+                </div>
+
+                <!-- VIEW 6: SELLER PORTAL -->
+                <div id="view-seller" class="mp-view">
+                    <div class="mp-section-head"><h2>Seller &amp; Developer Portal</h2></div>
+                    <div id="mp-seller-content"></div>
+                </div>
+
+                <!-- VIEW 7: ADMIN PANEL -->
+                <div id="view-admin" class="mp-view">
+                    <div class="mp-section-head"><h2>Marketplace Administration Dashboard</h2></div>
+                    <div id="mp-admin-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Detail Modal -->
+        <div id="mp-product-modal" class="mp-modal-backdrop">
+            <div class="mp-modal-box">
+                <button type="button" class="mp-modal-close" onclick="document.getElementById('mp-product-modal').classList.remove('open')">&times;</button>
+                <div id="mp-product-modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Cart & Checkout Modal -->
+        <div id="mp-cart-modal" class="mp-modal-backdrop">
+            <div class="mp-modal-box" style="max-width:620px;">
+                <button type="button" class="mp-modal-close" onclick="document.getElementById('mp-cart-modal').classList.remove('open')">&times;</button>
+                <h3 style="font-family:'Cinzel',serif; color:var(--mp-gold); margin-bottom:1rem;">Shopping Cart &amp; Checkout</h3>
+                <div id="mp-cart-modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Auth Modal -->
+        <div id="mp-auth-modal" class="mp-modal-backdrop">
+            <div class="mp-modal-box" style="max-width:480px;">
+                <button type="button" class="mp-modal-close" onclick="document.getElementById('mp-auth-modal').classList.remove('open')">&times;</button>
+                <h3 style="font-family:'Cinzel',serif; color:var(--mp-gold); margin-bottom:0.4rem;">Elyndor Account</h3>
+                <p style="color:var(--mp-muted); font-size:0.84rem; margin-bottom:1rem;">Sign in to access your Library, Wishlist, Cart, Reviews &amp; Community.</p>
+
+                <button type="button" id="mp-google-signin-btn" class="mp-btn mp-btn-outline" style="width:100%; margin-bottom:1rem;">
+                    <span>Continue with Google Sign-In</span>
+                </button>
+
+                <form id="mp-login-form" style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.1rem;">
+                    <strong style="font-size:0.85rem;">Sign In with Email or Username</strong>
+                    <input type="text" id="mp-login-id" class="mp-input" placeholder="Email or username" required>
+                    <input type="password" id="mp-login-pw" class="mp-input" placeholder="Password" required>
+                    <button type="submit" class="mp-btn mp-btn-gold">Sign In</button>
+                </form>
+
+                <div style="border-top:1px solid var(--mp-border-subtle); padding-top:0.85rem; margin-bottom:1rem;">
+                    <div style="font-size:0.76rem; color:var(--mp-muted); margin-bottom:0.4rem;">Demo Accounts (for Localhost Role Testing):</div>
+                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                        <button type="button" class="mp-btn mp-btn-ghost" style="font-size:0.74rem; padding:0.3rem 0.6rem;" onclick="window.mpDemoLogin('player_one', 'ElyndorDemo2026!')">Demo Customer</button>
+                        <button type="button" class="mp-btn mp-btn-ghost" style="font-size:0.74rem; padding:0.3rem 0.6rem;" onclick="window.mpDemoLogin('indie_forge', 'ElyndorDemo2026!')">Demo Seller</button>
+                        <button type="button" class="mp-btn mp-btn-ghost" style="font-size:0.74rem; padding:0.3rem 0.6rem;" onclick="window.mpDemoLogin('elyndor_mod', 'ElyndorDemo2026!')">Demo Mod</button>
+                        <button type="button" class="mp-btn mp-btn-ghost" style="font-size:0.74rem; padding:0.3rem 0.6rem;" onclick="window.mpDemoLogin('elyndor_admin', 'interactiveelyndor07')">Studio Admin</button>
+                    </div>
+                </div>
+
+                <form id="mp-register-form" style="display:flex; flex-direction:column; gap:0.55rem; border-top:1px solid var(--mp-border-subtle); padding-top:0.85rem;">
+                    <strong style="font-size:0.85rem;">Create New Account</strong>
+                    <input type="text" id="mp-reg-user" class="mp-input" placeholder="Username (min 3 chars)" required>
+                    <input type="email" id="mp-reg-email" class="mp-input" placeholder="Email address" required>
+                    <input type="password" id="mp-reg-pw" class="mp-input" placeholder="Password (min 6 chars)" required>
+                    <button type="submit" class="mp-btn mp-btn-outline">Register</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="mp-toast-stack" class="mp-toast-stack"></div>
 
         <!-- Upcoming Games Only Section -->
         <section id="upcoming" class="games-grid-section">
@@ -675,6 +908,7 @@
     </footer>
 
     <script src="script.js?v=5.0"></script>
+    <script src="marketplace.js?v=1.0"></script>
 
     <!-- Marketplace Live Sync & Interactive StreetPlay Script -->
     <script>
